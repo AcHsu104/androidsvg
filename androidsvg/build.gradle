@@ -1,6 +1,12 @@
 plugins {
     id 'com.android.library'
+    id 'maven-publish'
 }
+
+Properties properties = new Properties()
+properties.load(project.rootProject.file('local.properties').newDataInputStream())
+def packageCloudReadToken = properties.getProperty('packageCloudReadToken')
+def mavenPassword = properties.getProperty('mavenPassword')
 
 android {
     namespace 'com.caverock.androidsvg'
@@ -28,6 +34,11 @@ android {
             minifyEnabled false
         }
     }
+
+    publishing {
+        singleVariant("release")
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -50,4 +61,42 @@ dependencies {
 
     androidTestImplementation libs.ext.junit
     //androidTestImplementation libs.espresso.core
+}
+
+// 发布配置
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                from components.findByName('release')
+                groupId = 'com.caverock'
+                artifactId = 'androidsvg'
+                version = '1.5'
+            }
+        }
+
+        repositories {
+            // 要上傳到package cloud 打開此設定
+            maven {
+                url "https://packagecloud.io/priv/${packageCloudReadToken}/104corp/android/maven2"
+                credentials {
+                    username = mavenPassword
+                    password = ""
+                }
+            }
+            // 要上傳到 jitpack 打開此設定, 需public repo
+//            maven { url "https://jitpack.io" }
+        }
+    }
+}
+
+tasks.register('generateSourcesJar', Jar) {
+    from(sourceSets.main.get().allSource)
+    archiveClassifier.set('sources')
+}
+
+project.afterEvaluate {
+    tasks.register('comps') {
+        println("Components: " + components*.name)
+    }
 }

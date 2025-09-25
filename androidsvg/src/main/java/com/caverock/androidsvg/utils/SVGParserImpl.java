@@ -2864,7 +2864,8 @@ class SVGParserImpl implements SVGParser
    static Length  parseLength(String val) throws SVGParseException
    {
       if (val.length() == 0)
-         throw new SVGParseException("Invalid length value (empty string)");
+         val = "100%"; // Per SVG spec, an empty length is equivalent to 100%
+//         throw new SVGParseException("Invalid length value (empty string)");
       int   end = val.length();
       Unit  unit = Unit.px;
       char  lastChar = val.charAt(end-1);
